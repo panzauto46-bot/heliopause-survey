@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover-flight.jpg", "query": "?shot=cover&seed=42" },
+  { "name": "2-surface-rover.jpg", "query": "?shot=rover&seed=42" },
+  { "name": "3-sector-chart.jpg", "query": "?shot=chart&seed=42" },
+  { "name": "4-heliopause-gate.jpg", "query": "?shot=finale&seed=42" }
+]

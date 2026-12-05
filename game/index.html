@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIOPAUSE — Deep-Space Survey &amp; Rover Expedition</title>
+  <link rel="stylesheet" href="./styles/console.css" />
+</head>
+<body>
+  <div id="viewport-root">
+    <canvas id="game-canvas" aria-label="Heliopause space exploration viewport"></canvas>
+
+    <!-- HUD Layer (active during play) -->
+    <div id="hud-layer" class="hud-layer hidden">
+      <!-- Top-Left: Ship / Rover Telemetry Console -->
+      <aside id="telemetry-panel" class="bezel-panel telemetry-panel" aria-label="Vessel telemetry">
+        <div class="panel-header">
+          <div class="vessel-badge">
+            <span class="badge-dot"></span>
+            <span id="vessel-title">ISV Orrery-4</span>
+          </div>
+          <span id="zone-pill" class="zone-pill">Inner Corona</span>
+        </div>
+
+        <div class="gauges-grid">
+          <div class="gauge-row">
+            <div class="gauge-meta">
+              <span class="gauge-label" id="res1-label">Propellant</span>
+              <span class="gauge-value mono" id="res1-value">100%</span>
+            </div>
+            <div class="gauge-track"><div id="res1-fill" class="gauge-fill fill-amber"></div></div>
+          </div>
+
+          <div class="gauge-row">
+            <div class="gauge-meta">
+              <span class="gauge-label" id="res2-label">Hull Integrity</span>
+              <span class="gauge-value mono" id="res2-value">100%</span>
+            </div>
+            <div class="gauge-track"><div id="res2-fill" class="gauge-fill fill-teal"></div></div>
+          </div>
+
+          <div class="gauge-row">
+            <div class="gauge-meta">
+              <span class="gauge-label" id="res3-label">Solar Tide Window</span>
+              <span class="gauge-value mono" id="res3-value">06:00</span>
+            </div>
+            <div class="gauge-track"><div id="res3-fill" class="gauge-fill fill-coral"></div></div>
+          </div>
+        </div>
+
+        <div class="readout-strip mono">
+          <div class="readout-cell">
+            <span class="readout-k" id="stat1-k">Vel</span>
+            <span class="readout-v" id="stat1-v">0 m/s</span>
+          </div>
+          <div class="readout-cell">
+            <span class="readout-k" id="stat2-k">Range</span>
+            <span class="readout-v" id="stat2-v">0.0 AU</span>
+          </div>
+          <div class="readout-cell">
+            <span class="readout-k" id="stat3-k">Rift Keys</span>
+            <span class="readout-v accent-amber" id="stat3-v">0 / 3</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Top-Center: Discovery Reveal Toast & Mode Banner -->
+      <div id="top-center-stack" class="top-center-stack">
+        <div id="mode-banner" class="mode-banner hidden">
+          <span id="mode-banner-title">Planetary Surface Expedition</span>
+          <span id="mode-banner-sub" class="mono">Pelagis Nine · 0.84g</span>
+        </div>
+
+        <div id="discovery-toast" class="discovery-toast hidden" role="status" aria-live="polite">
+          <div class="toast-kicker" id="toast-kicker">Discovery Logged</div>
+          <div class="toast-title" id="toast-title">Cryo-Condenser Core</div>
+          <div class="toast-effect" id="toast-effect">Thruster fuel burn reduced by 28%</div>
+        </div>
+      </div>
+
+      <!-- Right: Expedition Field Log -->
+      <aside id="field-log-panel" class="bezel-panel field-log-panel" aria-label="Expedition field log">
+        <div class="panel-header">
+          <span class="panel-title">Field Log</span>
+          <span class="mono score-chip" id="log-progress">0 / 12 · 0 pts</span>
+        </div>
+
+        <div id="target-card" class="target-card hidden">
+          <div class="target-card-top">
+            <span id="target-name" class="target-name">Pelagis Nine</span>
+            <span id="target-tag" class="target-tag">Oceanic</span>
+          </div>
+          <div id="target-detail" class="target-detail">Approach &amp; hold Space to scan orbital signature.</div>
+          <div class="scan-bar-track hidden" id="target-scan-track">
+            <div id="target-scan-fill" class="scan-bar-fill"></div>
+          </div>
+        </div>
+
+        <ul id="field-log-list" class="field-log-list"></ul>
+      </aside>
+
+      <!-- Bottom-Left: Capabilities & Minimap Frame Label -->
+      <div id="bottom-left-dock" class="bottom-left-dock">
+        <div id="capabilities-tray" class="capabilities-tray" aria-label="Unlocked ship capabilities"></div>
+      </div>
+
+      <!-- Bottom-Center: Contextual Controls Bar -->
+      <div id="context-bar" class="context-bar">
+        <span id="context-prompt" class="context-prompt">WASD Thrust · Mouse Aim · Space Scan · E Land / Dock · M Star Chart</span>
+        <div class="quick-actions">
+          <button type="button" id="btn-chart" class="mini-btn" title="Toggle Star Chart (M)">Chart [M]</button>
+          <button type="button" id="btn-audio" class="mini-btn" title="Toggle Audio (V)">Audio [V]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Stack: Title Overlay -->
+    <section id="screen-title" class="modal-screen" aria-label="Title screen">
+      <div class="title-card">
+        <div class="title-crest">
+          <span class="crest-ring"></span>
+          <span class="crest-code mono">ISV ORRERY-4 · SAFFRON BINARY SURVEY</span>
+        </div>
+        <h1 class="game-title">HELIOPAUSE</h1>
+        <p class="game-lead">
+          Pilot an analog survey craft across three orbital zones, sling around gravity wells,
+          deploy the Moth Rover onto alien surfaces, and log discoveries that extend your reach
+          before the Solar Tide seals the sector.
+        </p>
+
+        <div class="briefing-columns">
+          <div class="brief-item">
+            <strong>Flight &amp; Slingshots</strong>
+            <span>WASD / Arrows to thrust, Space to sweep radar cone, skim planet wells for free delta-V.</span>
+          </div>
+          <div class="brief-item">
+            <strong>Planetary Rover</strong>
+            <span>Press E near any landable world to drive the 6-wheel rover, drill surface cores &amp; synthesize fuel.</span>
+          </div>
+          <div class="brief-item">
+            <strong>Two Ways Home</strong>
+            <span>Return to Carrier Meridian with 5+ logs, or unlock 3 Rift Keys to breach the Heliopause Gate.</span>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button type="button" id="btn-launch" class="primary-btn">Launch Expedition</button>
+          <button type="button" id="btn-reseed" class="secondary-btn mono">Sector Seed #42</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen Stack: Expedition Debrief (Victory / Game Over) -->
+    <section id="screen-debrief" class="modal-screen hidden" aria-label="Expedition debrief">
+      <div class="debrief-card">
+        <div id="debrief-kicker" class="debrief-kicker mono">EXPEDITION RECORD SEALED</div>
+        <h2 id="debrief-title" class="debrief-title">Interstellar Breakthrough</h2>
+        <p id="debrief-summary" class="debrief-summary"></p>
+
+        <div class="debrief-metrics mono">
+          <div class="metric-box">
+            <span class="metric-k">Discoveries</span>
+            <span class="metric-v" id="debrief-discoveries">0 / 12</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-k">Surface Cores</span>
+            <span class="metric-v" id="debrief-cores">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-k">Fuel Left</span>
+            <span class="metric-v" id="debrief-fuel">0%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-k">Survey Score</span>
+            <span class="metric-v accent-amber" id="debrief-score">0</span>
+          </div>
+        </div>
+
+        <ul id="debrief-log-highlights" class="debrief-log-highlights"></ul>
+
+        <div class="title-actions">
+          <button type="button" id="btn-restart" class="primary-btn">New Expedition [R]</button>
+          <button type="button" id="btn-continue" class="secondary-btn hidden">Keep Exploring</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
